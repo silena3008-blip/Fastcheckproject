@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Kredit FastCheck</title>
+<style>
+  :root{--b:#0E4A7D;--mut:#6b7280;--ink:#0f172a}
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial;color:#0f172a;line-height:1.35}
+  /* Banner */
+  header.banner{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #e5e7eb}
+  .banner-inner{max-width:30000px;margin:0 auto;padding:30px 50px;display:flex;align-items:center;gap:30px}
+  .brand{display:flex;align-items:center;gap:420px}
+  .banner-inner img{height:34px}
+  .tagline{color:#6b7280;font-size:12px}
+  .cta{margin-left:auto}
+  .btn{background:var(--b);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;transition:transform .06s ease,opacity .15s}
+  .btn:hover{transform:translateY(-1px);opacity:.95}
+  /* Layout */
+  .wrap{max-width:1200px;margin:18px auto;padding:0 20px}
+  .grid{display:grid;gap:16px}
+  .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (max-width:900px){.two{grid-template-columns:1fr}}
+  /* Cards */
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px}
+  h3{margin:0 0 10px 0}
+  label{font-size:14px;color:#374151}
+  input,select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;background:#fff}
+  input[readonly]{background:#f9fafb}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+  .muted{color:var(--mut);font-size:12px}
+  .table{width:100%;border-collapse:collapse;margin-top:8px}
+  .table th,.table td{border:1px solid #e5e7eb;padding:8px;text-align:right}
+  .table th:first-child,.table td:first-child{text-align:left}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<header class="banner">
+  <div class="banner-inner">
+    <div class="brand">
+      <img src="kredit-logo.png" alt="KREDIT" style="height:70px"/>
+      <div>
+        <div style="font-size: 1.8rem; font-weight: 900; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#0E4A7D; letter-spacing:0.5px;">
+          F A S T C H E C K
+        </div>
+        <div class="tagline" style="font-size:0.9rem; color:#6b7280; margin-top:4px;">
+          ¡Tu crédito más fácil, más rápido!
+        </div>
+      </div>
+    </div>
+    <div class="cta">
+      <a class="btn" href="#" id="ctaCredito" style="text-decoration:none;">
+        ¡Quiero mi crédito ya!
+      </a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="grid two">
+    <!-- CAPACIDAD -->
+    <section class="card">
+      <h3>1) Capacidad del cliente</h3>
+      <div class="grid">
+        <div class="row"><label>Nombre</label><input id="nombre" placeholder="MARIA FERNANDEZ"></div>
+        <div class="row"><label>Edad (años)</label><input id="edad" type="number" min="18" max="90" value="60"></div>
+
+        <div class="row"><label>Pagaduría</label><select id="pagaduria"></select></div>
+        <div class="row"><label>Tipo cliente (auto)</label><input id="tipoAuto" readonly></div>
+
+        <div class="row"><label>Salario básico ($)</label><input id="salario" type="number" value="2800000"></div>
+        <div class="row"><label>“Cuota Lib. NO se compra” – valor ($)</label><input id="libNoCompraVal" type="number" value="0"></div>
+        <div class="row"><label>Otros descuentos (auto)</label><input id="otros" type="number" readonly></div>
+
+        <button class="btn" id="btnCap">Calcular capacidad</button>
+        <div class="muted">* “Otros descuentos” viene del colchón por pagaduría (no editable).</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Resultado capacidad</h3>
+      <p>Descuento de ley: <span id="outDescLey" class="mono">$0</span></p>
+      <p>Capacidad resultante: <span id="outCap" class="mono">$0</span></p>
+      <p class="muted" id="outRegla">Regla aplicada: —</p>
+    </section>
+  </div>
+
+  <!-- SIMULADOR -->
+  <div class="grid two" style="margin-top:16px">
+    <section class="card">
+      <h3>2) Condiciones del crédito</h3>
+      <div class="grid">
+        <div class="row"><label>Unidad de Negocio</label><select id="unidad"></select></div>
+        <div class="row"><label>Producto / Perfil</label><select id="perfilSel"></select></div>
+        <div class="row"><label>Plazo (meses)</label><input id="plazo" type="number" value="168"></div>
+        <div class="row"><label>Tasa nominal mensual</label><input id="tasaShow" readonly><input id="tasa" type="hidden" value="0.0186"></div>
+        <div class="row"><label>Tipo de seguro</label><input id="seguroTipo" readonly></div>
+        <div class="row"><label>Prima por millón (si aplica)</label><input id="primaMillon" readonly></div>
+        <div class="row"><label>Interés anticipado (%)</label><input id="pctIntAnt" readonly></div>
+        <div class="row"><label>Asesoría financiera base (%)</label><input id="pctAse" readonly></div>
+        <div class="row"><label>Fondo de Garantía (%)</label><input id="pctFng" readonly></div>
+        <div class="row"><label>GMF (4x1000)</label><input id="pctGmf" readonly></div>
+        <button class="btn" id="btnSim">Simular crédito</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Resultados</h3>
+      <table class="table">
+        <tbody>
+          <tr><th>Seguro mensual</th><td class="mono" id="outSeguro">$0</td></tr>
+          <tr><th>Cuota disponible (capacidad – seguro)</th><td class="mono" id="outCuotaDisp">$0</td></tr>
+          <tr><th>Valor del crédito (monto)</th><td class="mono" id="outMonto">$0</td></tr>
+          <tr><th>Cuota estimada (PMT)</th><td class="mono" id="outCuota">$0</td></tr>
+        </tbody>
+      </table>
+      <h4 style="margin-top:12px">Cobros anticipados</h4>
+      <table class="table">
+        <tbody>
+          <tr><td>Interés anticipado</td><td class="mono" id="outIntAnt">$0</td></tr>
+          <tr><td>Servicio en la nube (hasta $3,000,000)</td><td class="mono" id="outNube">$0</td></tr>
+          <tr><td>Asesoría financiera</td><td class="mono" id="outAse">$0</td></tr>
+          <tr><td>IVA 19% sobre Asesoría</td><td class="mono" id="outIva">$0</td></tr>
+          <tr><td>Fondo de Garantía</td><td class="mono" id="outFng">$0</td></tr>
+          <tr><td>GMF (4x1000)</td><td class="mono" id="outGmf">$0</td></tr>
+          <tr><th>Total descuentos</th><th class="mono" id="outTotDesc">$0</th></tr>
+          <tr><th>Desembolso al cliente</th><th class="mono" id="outDesembolso">$0</th></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ======= Parámetros y datos ======= */
+const PARAMS = {
+  salario_min_2025: 1423500,
+  descuento_ley: { pct_por_sector: { Pensionado: 0.10, Docente: 0.08 }, excepcion_pensionado_salario_tope: { tope: 1300000, pct: 0.04 } },
+  colchon_default: { Pensionado: 2000, Docente: 4000 },
+  colchon_excepciones: {"COLFONDOS":30000,"PROTECCION":30000,"ASULADO SEGUROS DE VIDA":30000,"MAPFRE PENSIONADOS":30000},
+  seguro_normal_por_edad: [
+    {min:18,max:60,prima:2250},
+    {min:61,max:69,prima:3250},
+    {min:70,max:75,prima:3500},
+    {min:76,max:80,prima:5400}
+  ],
+  gmf: 0.004
+};
+const PAGS_PENSIONADOS = ["CASUR","COLFONDOS","COLPENSIONES","CREMIL","FIDUPREVISORA","FOPEP","MINDEFENSA PENSIONADOS","PROTECCION","ASULADO SEGUROS DE VIDA","ALFA PENSIONADOS","MAPFRE PENSIONADOS"];
+const PAGS_DOCENTES = ["SECRETARIA DE EDUCACION DE TURBO","SED ANTIOQUIA","SED ARAUCA","SED ATLANTICO","SED BOGOTA","SED BOLIVAR","SED BOYACA","SED CALDAS","SED CASANARE","SED CAUCA","SED CESAR","SED CHOCO","SED CORDOBA","SED CUNDINAMARCA","SED GUAJIRA","SED HUILA","SED MAGDALENA","SED META","SED NARINO","SED NORTE DE SANTANDER","SED RISARALDA","SED SANTANDER","SED SUCRE","SED TOLIMA","SED VALLE","SEM BARRANCABERMEJA","SEM BARRANQUILLA","SEM BUGA","SEM CALI","SEM CARTAGENA","SEM CHIA","SEM DOSQUEBRADAS","SEM FUNZA","SEM IBAGUE","SEM IPIALES","SEM JAMUNDI","SEM MAGANGUE","SEM MEDELLIN","SEM MOSQUERA","SEM NEIVA","SEM PASTO","SEM PITALITO","SEM POPAYAN","SEM QUIBDO","SEM RIOHACHA","SEM SABANETA","SEM SAHAGUN","SEM SANTA MARTA","SEM SINCELEJO","SEM SOLEDAD","SEM TUNJA","SEM VALLEDUPAR","SEM VILLAVICENCIO","SEM YOPAL","SEM YUMBO","SEM ZIPAQUIRA"];
+const PAGADURIAS = [...PAGS_PENSIONADOS, ...PAGS_DOCENTES];
+
+const PRODUCTOS = [
+  {unidad:"Estandar", perfil:"Perfil 1", tasa:0.0170, plazo:168, seguro:"por_millon", prima:2000, intAnt:0.05,  asesoria:0.12, fng:0.01},
+  {unidad:"Estandar", perfil:"Perfil 2", tasa:0.0186, plazo:168, seguro:"por_millon", prima:2000, intAnt:0.05,  asesoria:0.12, fng:0.02},
+  {unidad:"Estandar", perfil:"Perfil 3", tasa:0.0187, plazo:168, seguro:"por_millon", prima:2000, intAnt:0.05,  asesoria:0.12, fng:0.03},
+  {unidad:"Premium",  perfil:"Perfil 1", tasa:0.0153, plazo:168, seguro:"por_millon", prima:2000, intAnt:0.04,  asesoria:0.07, fng:0.01},
+  {unidad:"Premium",  perfil:"Perfil 2", tasa:0.0173, plazo:168, seguro:"por_millon", prima:2000, intAnt:0.04,  asesoria:0.11, fng:0.02},
+  {unidad:"Premium",  perfil:"Perfil 3", tasa:0.0176, plazo:168, seguro:"por_millon", prima:2000, intAnt:0.04,  asesoria:0.12, fng:0.03},
+  {unidad:"Premium",  perfil:"Perfil 1 (750-1000)", tasa:0.0137, plazo:168, seguro:"normal",    prima:null, intAnt:0.04,  asesoria:0.07, fng:0.01},
+  {unidad:"Compra",   perfil:"Perfil 1", tasa:0.0152, plazo:168, seguro:"por_millon", prima:3000, intAnt:0.031, asesoria:0.12, fng:0.02},
+  {unidad:"Atracción",perfil:"Perfil 1", tasa:0.0153, plazo:168, seguro:"por_millon", prima:2000, intAnt:0.04,  asesoria:0.07, fng:0.01}
+];
+
+/* ======= Utilidades ======= */
+const $ = id => document.getElementById(id);
+const fCOP = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Math.round(n||0));
+const fmtPct = x => (Number(x||0)*100).toFixed(2) + "%";
+const inferirTipo = pag => PAGS_PENSIONADOS.includes(pag) ? "Pensionado" : "Docente";
+function pmt(i,n,P){ if(i===0) return P/n; const pow=Math.pow(1+i,n); return P*(i*pow)/(pow-1); }
+function descuentoLey(tipo,sal){ const ex=PARAMS.descuento_ley.excepcion_pensionado_salario_tope; if(tipo==="Pensionado" && sal<=ex.tope) return sal*ex.pct; const pct=PARAMS.descuento_ley.pct_por_sector[tipo]||0; return sal*pct; }
+function capacidadGeneral(s,dl,o,c){ return ((s-dl)/2) - o - Number(c||0); }
+function capacidadWithOverrides(pag,s,dl,o,c){
+  if(pag==="ALFA PENSIONADOS") return capacidadGeneral(s,dl,o,c)-0.02*s;
+  if(pag==="CREMIL") return (s/2)-(dl/2)-o-Number(c||0);
+  if(pag==="MINDEFENSA PENSIONADOS"){ const base=capacidadGeneral(s,dl,o,c); return s<=2*1300000 ? base-1300000 : base; }
+  return capacidadGeneral(s,dl,o,c);
+}
+function colchonPorDefecto(pag,tipo){ return (PARAMS.colchon_excepciones[pag] ?? PARAMS.colchon_default[tipo] ?? 0); }
+function productosPorUnidad(u){ return PRODUCTOS.filter(p=>p.unidad===u); }
+function primaPorEdad(edad){ for(const r of PARAMS.seguro_normal_por_edad){ if(edad>=r.min && edad<=r.max) return r.prima; } return PARAMS.seguro_normal_por_edad.at(-1).prima; }
+function cuotaTotal(P,tasa,plazo,seguroModo,primaMillon,edad){
+  const cuotaBase = pmt(tasa,plazo,P);
+  let seg=0;
+  if(seguroModo==="por_millon"){ seg=(P/1_000_000)*(primaMillon||0); }
+  else { seg=(P/1_000_000)*primaPorEdad(edad||60); }
+  return {cuota:cuotaBase+seg,seguroMensual:seg};
+}
+function buscarMonto(cap,tasa,plazo,seguroModo,primaMillon,edad){
+  let low=0, high=200_000_000, best={P:0,cuota:0,seg:0};
+  for(let k=0;k<40;k++){
+    const mid=(low+high)/2;
+    const {cuota,seguroMensual}=cuotaTotal(mid,tasa,plazo,seguroModo,primaMillon,edad);
+    if(cuota<=cap){ low=mid; best={P:mid,cuota,seg:seguroMensual}; } else { high=mid; }
+  }
+  best.P=Math.floor(best.P);
+  return best;
+}
+function cobrosAnticipados(P,intAnt,asePct,fngPct){
+  const interesAnt=P*intAnt;
+  const baseAse=P*asePct;
+  const servicioNube=Math.min(baseAse,3_000_000);
+  const asesoria=Math.max(baseAse-3_000_000,0);
+  const iva=asesoria*0.19;
+  const fng=P*fngPct;
+  const gmf=P*PARAMS.gmf;
+  const total=interesAnt+servicioNube+asesoria+iva+fng+gmf;
+  return {interesAnt,servicioNube,asesoria,iva,fng,gmf,total,desembolso:P-total};
+}
+
+/* ======= Inicialización segura ======= */
+document.addEventListener("DOMContentLoaded", () => {
+  // Pagadurías
+  const selPag = $("pagaduria");
+  selPag.innerHTML = "";
+  const ph = document.createElement("option");
+  ph.value=""; ph.textContent="Selecciona una pagaduría…"; ph.disabled=true; ph.selected=true;
+  selPag.appendChild(ph);
+  PAGADURIAS.forEach(p=>{ const o=document.createElement("option"); o.value=p; o.textContent=p; selPag.appendChild(o); });
+
+  const syncTipoYColchon = () => {
+    const pag = selPag.value.trim().toUpperCase();
+    const tipo = inferirTipo(pag);
+    $("tipoAuto").value = tipo;
+    $("otros").value = colchonPorDefecto(pag, tipo);
+  };
+  selPag.addEventListener("change", syncTipoYColchon);
+
+  // Unidades
+  const selUnidad = $("unidad");
+  [...new Set(PRODUCTOS.map(p=>p.unidad))].forEach(u=>{
+    const o=document.createElement("option"); o.value=u; o.textContent=u; selUnidad.appendChild(o);
+  });
+
+  const selPerfil = $("perfilSel");
+  const aplicarProducto = (p) => {
+    $("tasa").value = p.tasa;
+    $("tasaShow").value = fmtPct(p.tasa);
+    $("plazo").value = p.plazo;
+    $("seguroTipo").value = (p.seguro==="por_millon" ? "KPlus (prima por millón)" : "Normal por edad");
+    $("primaMillon").value = (p.seguro==="por_millon" ? p.prima : "-");
+    $("pctIntAnt").value = fmtPct(p.intAnt);
+    $("pctAse").value   = fmtPct(p.asesoria);
+    $("pctFng").value   = fmtPct(p.fng);
+    $("pctGmf").value   = fmtPct(PARAMS.gmf);
+  };
+  const cargarPerfiles = () => {
+    const lista = productosPorUnidad(selUnidad.value);
+    selPerfil.innerHTML = "";
+    lista.forEach((p,idx)=>{
+      const o=document.createElement("option");
+      o.value=idx;
+      o.textContent = `${p.perfil} – ${(p.tasa*100).toFixed(2)}%`;
+      selPerfil.appendChild(o);
+    });
+    if (lista.length) aplicarProducto(lista[0]);
+  };
+  selUnidad.addEventListener("change", cargarPerfiles);
+  cargarPerfiles(); // primera carga
+  syncTipoYColchon(); // setear tipo/colchón al inicio
+
+  selPerfil.addEventListener("change", ()=>{
+    const lista = productosPorUnidad(selUnidad.value);
+    const p = lista[ Number(selPerfil.value||0) ];
+    if (p) aplicarProducto(p);
+  });
+
+  // Capacidad
+  $("btnCap").addEventListener("click", ()=>{
+    const pag = selPag.value.trim().toUpperCase();
+    const tipo = $("tipoAuto").value.trim();
+    const salario = Number($("salario").value||0);
+    const cuotaLibreVal = Number($("libNoCompraVal").value||0);
+    const otros = Number($("otros").value||0);
+    const dLey = descuentoLey(tipo, salario);
+    const cap = Math.max(0, capacidadWithOverrides(pag, salario, dLey, otros, cuotaLibreVal));
+    $("outDescLey").textContent = fCOP(dLey);
+    $("outCap").textContent = fCOP(cap);
+    $("outRegla").textContent = `Regla aplicada: ${['ALFA PENSIONADOS','CREMIL','MINDEFENSA PENSIONADOS'].includes(pag)?'Especial de '+pag:'General'}`;
+  });
+
+  // Simulación
+  $("btnSim").addEventListener("click", ()=>{
+    const cap = Number($("outCap").textContent.replace(/[^\d]/g,'')) || 0;
+    if (cap <= 0) { alert("Calcula primero la capacidad."); return; }
+    const lista = productosPorUnidad(selUnidad.value);
+    const p = lista[ Number(selPerfil.value||0) ];
+    if (!p) { alert("Selecciona un Producto/Perfil válido."); return; }
+    const tasa = Number($("tasa").value||0);
+    const plazo = Number($("plazo").value||0);
+    const edad  = Number($("edad").value||0) || 60;  // <-- edad del cliente para seguro normal
+    const res = buscarMonto(cap, tasa, plazo, p.seguro, p.prima, edad);
+    const P = res.P, cuota = res.cuota, seg = res.seg;
+    $("outSeguro").textContent = fCOP(seg);
+    $("outCuotaDisp").textContent = fCOP(cap - seg);
+    $("outMonto").textContent = fCOP(P);
+    $("outCuota").textContent = fCOP(cuota);
+    const cob = cobrosAnticipados(P, p.intAnt, p.asesoria, p.fng);
+    $("outIntAnt").textContent = fCOP(cob.interesAnt);
+    $("outNube").textContent   = fCOP(cob.servicioNube);
+    $("outAse").textContent    = fCOP(cob.asesoria);
+    $("outIva").textContent    = fCOP(cob.iva);
+    $("outFng").textContent    = fCOP(cob.fng);
+    $("outGmf").textContent    = fCOP(cob.gmf);
+    $("outTotDesc").textContent= fCOP(cob.total);
+    $("outDesembolso").textContent = fCOP(cob.desembolso);
+  });
+
+  // CTA (placeholder)
+  document.getElementById("ctaCredito").addEventListener("click", (e)=>{
+    e.preventDefault();
+    alert("¡Listo! Aquí conectaríamos con el formulario/comercial de Kredit.");
+  });
+});
+</script>
+</body>
+</html>
